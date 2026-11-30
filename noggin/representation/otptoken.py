@@ -23,7 +23,4 @@ class OTPToken(Representation):
         token_type = self.raw.get('type') or ''
         if isinstance(token_type, list):
             token_type = token_type[0] if token_type else ''
-        return (
-            token_type.lower() == 'hotp'
-            and self.description == recovery_description
-        )
+        return token_type.lower() == 'hotp' and self.description == recovery_description

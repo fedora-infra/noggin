@@ -74,9 +74,7 @@ def require_otp_admin(f):
         current_username = session.get('noggin_username')
         target_username = kwargs.get('username')
         if current_username == target_username:
-            return redirect(
-                url_for('.user_settings_otp', username=target_username)
-            )
+            return redirect(url_for('.user_settings_otp', username=target_username))
         try:
             role_info = ipa_admin.role_show(a_cn=role)
             user_groups = getattr(g.current_user, 'groups', None)
@@ -93,10 +91,7 @@ def require_otp_admin(f):
                 current_username,
             )
             flash(
-                _(
-                    'Could not verify your permissions. '
-                    'Please try again later.'
-                ),
+                _('Could not verify your permissions. ' 'Please try again later.'),
                 'danger',
             )
             return redirect(url_for('.user', username=target_username))
