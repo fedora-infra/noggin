@@ -1,5 +1,6 @@
 import hashlib
 from urllib.parse import urlparse
+import srvlookup
 
 from flask import current_app
 from flask_babel import lazy_gettext as _
@@ -7,8 +8,20 @@ from markupsafe import Markup
 
 
 def gravatar(email, size):
+    try:
+        _, domain = email.rsplit('@')
+
+        # There is also an HTTP SRV record just called "avatars", but since this service is HTTPS,
+        # we should probably just keep to reading the HTTPS one.
+        avatar_srv_records = srvlookup.lookup("avatars-sec", "tcp", domain)
+
+        hostname = avatar_srv_records[0].hostname
+        base_url = 'https://' + hostname + '/'
+    except:
+        base_url = current_app.config["AVATAR_SERVICE_URL"]
+
     return (
-        current_app.config["AVATAR_SERVICE_URL"]
+        base_url
         + "avatar/"
         # We use MD5 to hash email addresses because gravatar.com uses that as a key. We could use
         # SHA256 instead if we limited ourselves to using libravatar.org.
